@@ -440,6 +440,19 @@ All exports come from the package root (`genai-otel-kit`).
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    APP["application code"] -->|"startLlmCallSpan / tracer.startSpan"| TRACER["Tracer<br/>ids · clock · sampler · sharedTraceId"]
+    STREAM["provider stream (any async iterable)"] -->|trackStream| TRACER
+    TRACER --> SPAN["Span<br/>attributes · events · status"]
+    SPAN -->|"end() → onFinish hooks (once)"| PIPE["TracingPipeline"]
+    PIPE -->|"snapshot → Redactor (BEFORE export)"| REDACT["Redactor<br/>email · phone · Luhn card · api-key"]
+    REDACT --> EXPORTERS["InMemory · Console · JSONLFile<br/>or a 10-line OTel exporter adapter"]
+    EXPORTERS --> SINK["telemetry sink"]
+```
+
+The same flow as an ASCII sketch:
+
 ```text
                  application code
                         │  startLlmCallSpan / tracer.startSpan
@@ -537,6 +550,17 @@ All exports come from the package root (`genai-otel-kit`).
 - Quality gates: `tsc --noEmit`, `eslint`, `prettier --check`, `vitest
 --coverage`, `tsup` build — same matrix on Node 20/22/24 via GitHub
   Actions.
+
+## Documentation
+
+| Document                                     | Contents                                                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System overview with Mermaid diagrams, redaction-before-export rule, module boundaries          |
+| [docs/DECISIONS.md](docs/DECISIONS.md)       | 8-entry decision log (injectable clock, structural redaction, Luhn gating, placeholder pricing) |
+| [docs/TESTING.md](docs/TESTING.md)           | Test policy, 160-case inventory, invariants                                                     |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md)     | Measured per-request observability overhead (`npm run bench`)                                   |
+| [docs/SECURITY.md](docs/SECURITY.md)         | Telemetry exfiltration threat model, known limitations stated plainly                           |
+| [docs/RESEARCH.md](docs/RESEARCH.md)         | OTel GenAI conventions, TTFT, pipeline redaction pattern, Luhn classifier                       |
 
 ## Roadmap
 
