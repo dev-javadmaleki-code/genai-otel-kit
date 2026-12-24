@@ -1,0 +1,79 @@
+{
+  "name": "genai-otel-kit",
+  "version": "0.1.0",
+  "description": "GenAI observability toolkit for Node.js: OpenTelemetry spans, TTFT metrics, cost tracking and privacy-aware instrumentation",
+  "type": "module",
+  "license": "MIT",
+  "author": "dev-javadmaleki-code",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dev-javadmaleki-code/genai-otel-kit.git"
+  },
+  "homepage": "https://github.com/dev-javadmaleki-code/genai-otel-kit#readme",
+  "bugs": {
+    "url": "https://github.com/dev-javadmaleki-code/genai-otel-kit/issues"
+  },
+  "keywords": [
+    "opentelemetry",
+    "observability",
+    "genai",
+    "llm",
+    "tracing",
+    "spans",
+    "ttft",
+    "time-to-first-token",
+    "streaming",
+    "cost-tracking",
+    "token-usage",
+    "privacy",
+    "pii-redaction",
+    "redaction",
+    "telemetry",
+    "ai-engineering",
+    "nodejs",
+    "zero-dependencies"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^24.0.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.0.0",
+    "fast-check": "^5.0.0",
+    "prettier": "^3.10.0",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}
