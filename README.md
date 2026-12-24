@@ -562,6 +562,35 @@ The same flow as an ASCII sketch:
 | [docs/SECURITY.md](docs/SECURITY.md)         | Telemetry exfiltration threat model, known limitations stated plainly                           |
 | [docs/RESEARCH.md](docs/RESEARCH.md)         | OTel GenAI conventions, TTFT, pipeline redaction pattern, Luhn classifier                       |
 
+## LangChain.js adapters (optional)
+
+Instrument LangChain models and embeddings with GenAI-convention spans, via
+a subpath export:
+
+```bash
+npm install genai-otel-kit @langchain/core   # peer dependency, optional
+```
+
+```ts
+import { Tracer, TracingPipeline, InMemoryExporter } from 'genai-otel-kit'
+import { instrumentChatModel, instrumentEmbeddings } from 'genai-otel-kit/langchain'
+
+const tracer = new Tracer()
+new TracingPipeline({ tracer, exporter: new InMemoryExporter() })
+
+const traced = instrumentChatModel(model, { tracer, model: 'example-standard' })
+const tracedEmbeddings = instrumentEmbeddings(embeddings, { tracer, model: 'example-embedding' })
+```
+
+`instrumentChatModel` wraps `invoke` and `stream` with `gen_ai.*` spans
+(operation, model, token usage when the provider reports it, TTFT and chunk
+counts on streams); `instrumentEmbeddings` wraps `embedDocuments` and
+`embedQuery` with batch size and dimensions. Results, chunks and errors pass
+through unchanged — the instrumentation is observability only, and the
+pipeline's redaction-before-export applies to everything it records. The
+adapters are **optional**: `@langchain/core` is an optional peer dependency.
+Tested (7 cases) against the real `@langchain/core` interfaces.
+
 ## Roadmap
 
 - [ ] OTLP/HTTP bridge exporter example (`toSpanRecord` → SDK `SpanData`)
