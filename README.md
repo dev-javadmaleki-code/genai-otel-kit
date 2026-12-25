@@ -14,7 +14,7 @@ GenAI-specific helpers (`gen_ai.*` attributes, stream tracking, token-based
 cost estimation) and a redaction layer that runs **before** anything leaves
 the process.
 
-> Part of the [ai-engineering-portfolio](https://github.com/dev-javadmaleki-code/ai-engineering-portfolio) collection.
+> Part of the [llm-infra-stack](https://github.com/dev-javadmaleki-code/llm-infra-stack) collection.
 
 - **Zero runtime dependencies** — pure TypeScript on native Node.js APIs
   (`node:crypto`, `node:fs/promises`).
