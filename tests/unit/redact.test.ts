@@ -36,6 +36,9 @@ describe('email rule', () => {
     expect(redact('no at sign here')).toBe('no at sign here')
     expect(redact('user@localhost')).toBe('user@localhost')
     expect(redact('@example')).toBe('@example')
+    // a local part must start with a word character — the rule anchors on
+    // \b, so a leading dot does not form an email and stays untouched
+    expect(redact('dots only .@a.example stays')).toBe('dots only .@a.example stays')
   })
 })
 

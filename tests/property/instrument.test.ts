@@ -101,17 +101,28 @@ describe('property: instrumentation never changes streamed output', () => {
 
 describe('property: redaction', () => {
   it('removes every generated email from text and is idempotent', () => {
+    // Context characters from outside the email grammar: they can neither
+    // extend nor truncate a match. The property is about the generated email
+    // itself — regex redaction cannot promise anything about neighbouring
+    // tokens merging into one, so that is excluded on purpose.
+    const context = fc
+      .array(fc.constantFrom(...' !?;,:#'.split('')), { maxLength: 12 })
+      .map((chars) => chars.join(''))
     fc.assert(
       fc.property(
         fc.record({
-          left: fc.string({ minLength: 0, maxLength: 20 }),
-          // email-local characters the built-in rule recognizes, never empty
+          left: context,
+          // the built-in rule anchors on \b, so the local part must start
+          // with a word character; the interior may use the full local-part
+          // alphabet the rule recognizes
           local: fc
-            .array(fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789._%+-'.split('')), {
-              minLength: 1,
-              maxLength: 10,
-            })
-            .map((chars) => chars.join('')),
+            .tuple(
+              fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789_'.split('')),
+              fc.array(fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789._%+-'.split('')), {
+                maxLength: 9,
+              })
+            )
+            .map(([first, rest]) => first + rest.join('')),
           // always a dotted domain with a >= 2-letter TLD, like the rule needs
           domain: fc
             .array(fc.constantFrom(...'abcdefghijklmnopqrstuvwxyz0123456789'.split('')), {
@@ -119,9 +130,7 @@ describe('property: redaction', () => {
               maxLength: 8,
             })
             .map((chars) => chars.join('') + '.example'),
-          // context after the email must break the word boundary, or the
-          // rule (correctly) does not classify the token as an email
-          right: fc.string({ minLength: 0, maxLength: 20 }).map((r) => (r === '' ? '' : ' ' + r)),
+          right: context,
         }),
         ({ left, local, domain, right }) => {
           const redactor = new Redactor()

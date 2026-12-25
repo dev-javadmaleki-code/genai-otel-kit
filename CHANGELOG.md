@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- The email-redaction property test generated local parts that start with a
+  non-word character (e.g. `.@a.example`) — the built-in rule anchors on
+  `\b` and correctly leaves such non-emails alone, which made the property
+  fail on unlucky seeds. The generator now starts local parts with a word
+  character and draws surrounding context from characters outside the email
+  grammar, so the property asserts exactly the guarantee the rule gives; a
+  pinned unit case documents the boundary.
+
 ## [0.1.0] — 2026-12-23
 
 Initial release.
